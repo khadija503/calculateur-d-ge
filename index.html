@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur d'Âge</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        .container {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        h1 {
+            color: #4a5568;
+            margin-bottom: 20px;
+        }
+        input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #5a67d8;
+        }
+        #resultat {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2d3748;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎂 Calculateur d'Âge</h1>
+    <label for="dob">Entrez votre date de naissance :</label>
+    <input type="date" id="dob">
+    <button onclick="calculerAge()">Calculer mon âge</button>
+    <div id="resultat"></div>
+</div>
+
+<script>
+    function calculerAge() {
+        const dobInput = document.getElementById("dob").value;
+        const resultatDiv = document.getElementById("resultat");
+
+        if (!dobInput) {
+            resultatDiv.innerHTML = "<span style='color:red;'>Veuillez sélectionner une date !</span>";
+            return;
+        }
+
+        const naissance = new Date(dobInput);
+        const aujourdHui = new Date();
+
+        if (naissance > aujourdHui) {
+            resultatDiv.innerHTML = "<span style='color:red;'>La date ne peut pas être dans le futur !</span>";
+            return;
+        }
+
+        let annees = aujourdHui.getFullYear() - naissance.getFullYear();
+        let mois = aujourdHui.getMonth() - naissance.getMonth();
+        let jours = aujourdHui.getDate() - naissance.getDate();
+
+        if (jours < 0) {
+            mois--;
+            const dernierJourMoisPrecedent = new Date(aujourdHui.getFullYear(), aujourdHui.getMonth(), 0).getDate();
+            jours += dernierJourMoisPrecedent;
+        }
+
+        if (mois < 0) {
+            annees--;
+            mois += 12;
+        }
+
+        resultatDiv.innerHTML = `Vous avez : <br> <span style="color:#667eea; font-size:22px;">${annees} ans, ${mois} mois et ${jours} jours</span>`;
+    }
+</script>
+
+</body>
+</html>
