@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculateur d'Âge</title>
+    <title>Calculateur d'Âge Pro</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -11,51 +11,116 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
+            padding: 20px;
             color: #333;
         }
         .container {
             background: white;
             padding: 30px 40px;
-            border-radius: 15px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
             text-align: center;
-            max-width: 400px;
+            max-width: 480px;
             width: 100%;
         }
         h1 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        p.subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        .input-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+        label {
+            font-weight: 600;
+            font-size: 14px;
             color: #4a5568;
-            margin-bottom: 20px;
+            display: block;
+            margin-bottom: 6px;
         }
         input[type="date"] {
             width: 100%;
             padding: 12px;
-            margin: 15px 0;
             border: 2px solid #e2e8f0;
             border-radius: 8px;
             font-size: 16px;
             box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input[type="date"]:focus {
+            border-color: #667eea;
         }
         button {
-            background-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
-            padding: 12px 25px;
+            padding: 14px 25px;
             border-radius: 8px;
             font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
             width: 100%;
-            transition: background 0.3s;
+            margin-top: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
         button:hover {
-            background-color: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
         }
-        #resultat {
-            margin-top: 20px;
-            font-size: 18px;
+        .result-box {
+            display: none;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #edf2f7;
+            text-align: left;
+        }
+        .main-age {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .main-age span {
+            font-size: 22px;
             font-weight: bold;
+            color: #667eea;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .stat-card {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+        .stat-card strong {
+            display: block;
+            font-size: 18px;
             color: #2d3748;
+        }
+        .stat-card small {
+            color: #718096;
+            font-size: 12px;
+        }
+        .error {
+            color: #e53e3e;
+            margin-top: 15px;
+            font-weight: 600;
+            display: none;
         }
     </style>
 </head>
@@ -63,46 +128,106 @@
 
 <div class="container">
     <h1>🎂 Calculateur d'Âge</h1>
-    <label for="dob">Entrez votre date de naissance :</label>
-    <input type="date" id="dob">
-    <button onclick="calculerAge()">Calculer mon âge</button>
-    <div id="resultat"></div>
+    <p class="subtitle">Découvrez votre âge exact et vos statistiques de vie</p>
+
+    <div class="input-group">
+        <label for="dob">Date de naissance :</label>
+        <input type="date" id="dob">
+    </div>
+
+    <div class="input-group">
+        <label for="targetDate">Calculer l'âge à la date du :</label>
+        <input type="date" id="targetDate">
+    </div>
+
+    <button onclick="calculerAge()">Calculer maintenant</button>
+    <div id="errorMsg" class="error"></div>
+
+    <div id="resultBox" class="result-box">
+        <div class="main-age">
+            <div>Votre âge exact est :</div>
+            <span id="exactAge"></span>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <strong id="totalMonths">0</strong>
+                <small>Mois vécus</small>
+            </div>
+            <div class="stat-card">
+                <strong id="totalWeeks">0</strong>
+                <small>Semaines vécues</small>
+            </div>
+            <div class="stat-card">
+                <strong id="totalDays">0</strong>
+                <small>Jours vécus</small>
+            </div>
+            <div class="stat-card">
+                <strong id="nextBirthday">0 j</strong>
+                <small>Prochain anniversaire</small>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
+    document.getElementById("targetDate").valueAsDate = new Date();
+
     function calculerAge() {
         const dobInput = document.getElementById("dob").value;
-        const resultatDiv = document.getElementById("resultat");
+        const targetInput = document.getElementById("targetDate").value;
+        const errorMsg = document.getElementById("errorMsg");
+        const resultBox = document.getElementById("resultBox");
 
-        if (!dobInput) {
-            resultatDiv.innerHTML = "<span style='color:red;'>Veuillez sélectionner une date !</span>";
+        errorMsg.style.display = "none";
+        resultBox.style.display = "none";
+
+        if (!dobInput || !targetInput) {
+            errorMsg.textContent = "Veuillez remplir les deux dates.";
+            errorMsg.style.display = "block";
             return;
         }
 
         const naissance = new Date(dobInput);
-        const aujourdHui = new Date();
+        const cible = new Date(targetInput);
 
-        if (naissance > aujourdHui) {
-            resultatDiv.innerHTML = "<span style='color:red;'>La date ne peut pas être dans le futur !</span>";
+        if (naissance > cible) {
+            errorMsg.textContent = "La date de naissance doit être antérieure à la date cible !";
+            errorMsg.style.display = "block";
             return;
         }
 
-        let annees = aujourdHui.getFullYear() - naissance.getFullYear();
-        let mois = aujourdHui.getMonth() - naissance.getMonth();
-        let jours = aujourdHui.getDate() - naissance.getDate();
+        let annees = cible.getFullYear() - naissance.getFullYear();
+        let mois = cible.getMonth() - naissance.getMonth();
+        let jours = cible.getDate() - naissance.getDate();
 
         if (jours < 0) {
             mois--;
-            const dernierJourMoisPrecedent = new Date(aujourdHui.getFullYear(), aujourdHui.getMonth(), 0).getDate();
-            jours += dernierJourMoisPrecedent;
+            const dernierJourMoisPrec = new Date(cible.getFullYear(), cible.getMonth(), 0).getDate();
+            jours += dernierJourMoisPrec;
         }
-
         if (mois < 0) {
             annees--;
             mois += 12;
         }
 
-        resultatDiv.innerHTML = `Vous avez : <br> <span style="color:#667eea; font-size:22px;">${annees} ans, ${mois} mois et ${jours} jours</span>`;
+        const diffTemps = Math.abs(cible - naissance);
+        const totalJours = Math.floor(diffTemps / (1000 * 60 * 60 * 24));
+        const totalSemaines = Math.floor(totalJours / 7);
+        const totalMois = (annees * 12) + mois;
+
+        let prochainAnniv = new Date(cible.getFullYear(), naissance.getMonth(), naissance.getDate());
+        if (prochainAnniv < cible) {
+            prochainAnniv.setFullYear(cible.getFullYear() + 1);
+        }
+        const joursRestants = Math.ceil((prochainAnniv - cible) / (1000 * 60 * 60 * 24));
+
+        document.getElementById("exactAge").textContent = `${annees} ans, ${mois} mois, ${jours} jours`;
+        document.getElementById("totalMonths").textContent = totalMois.toLocaleString();
+        document.getElementById("totalWeeks").textContent = totalSemaines.toLocaleString();
+        document.getElementById("totalDays").textContent = totalJours.toLocaleString();
+        document.getElementById("nextBirthday").textContent = joursRestants === 0 ? "Aujourd'hui ! 🎉" : `${joursRestants} jours`;
+
+        resultBox.style.display = "block";
     }
 </script>
 
